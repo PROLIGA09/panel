@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hdroline</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            background: #f1f1f1;
+        }
+        /* TOP BAR */
+        
+        .header {
+            background: #6a00ff;
+            color: #fff;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-btn {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        /* SIDEBAR */
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: #2c2c3e;
+            color: white;
+            padding-top: 20px;
+            transition: left 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar.open {
+            left: 0;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-section h3 {
+            color: #8a8aa3;
+            margin: 0 20px 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin: 5px 0;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            color: #b5b5c3;
+            text-decoration: none;
+            padding: 12px 20px;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+        
+        .sidebar-menu a:hover {
+            background: #37374d;
+            color: #fff;
+        }
+        
+        .sidebar-menu i {
+            width: 25px;
+            margin-right: 15px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .sidebar-menu .sub-item {
+            padding-left: 55px;
+            font-size: 14px;
+            color: #a0a0b5;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #3d3d52;
+            margin: 20px;
+        }
+        /* OVERLAY */
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        /* ASOSIY SAHIFA - FAQAT 2 QATOR (4 ta karta) */
+        
+        .dashboard {
+            padding: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        /* 2 QATOR DIZAYN */
+        
+        .two-rows {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .row {
+            display: contents;
+        }
+        /* CARD STILLARI */
+        
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s;
+            margin-bottom: 12px;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .card-icon.blue {
+            background: #3498db;
+        }
+        
+        .card-icon.green {
+            background: #2ecc71;
+        }
+        
+        .card-icon.purple {
+            background: #9b59b6;
+        }
+        
+        .card-icon.orange {
+            background: #e67e22;
+        }
+        
+        .card-icon.pink {
+            background: #e84393;
+        }
+        
+        .card-icon.teal {
+            background: #1abc9c;
+        }
+        
+        .card-icon.red {
+            background: #e74c3c;
+        }
+        
+        .card-icon.yellow {
+            background: #f1c40f;
+        }
+        
+        .card small {
+            color: #777;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .card h2 {
+            margin: 8px 0;
+            font-size: 26px;
+            color: #333;
+        }
+        
+        .money {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 8px 0;
+        }
+        
+        .money.positive {
+            color: #27ae60;
+        }
+        
+        .money.negative {
+            color: #c0392b;
+        }
+        /* FAKE CHART */
+        
+        .chart {
+            height: 40px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #cfcfcf, #eaeaea);
+            border-radius: 6px;
+        }
+        
+        .chart.green {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+        }
+        
+        .chart.blue {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+        }
+        /* FLOAT BUTTON */
+        
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: #00c9a7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 99;
+        }
+        
+        .fab:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        /* Responsive */
+        
+        @media (max-width: 768px) {
+            .two-rows {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                width: 280px;
+                left: -280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="menu-btn" id="menuBtn">☰</div>
+        <div>Hdroline</div>
+    </div>
+
+    <!-- SIDEBAR MENU -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+            <ul class="sidebar-menu">
+                <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Products</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-clipboard-list"></i> Prepare Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sidebar-section">
+            <h3>Sales</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#"><i class="fas fa-shopping-cart"></i> Sales</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-users"></i> Clients</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-credit-card"></i> Payments</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-truck"></i> Deliveries</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-clock"></i> Pending Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sidebar-section">
+            <h3>Purchases</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#"><i class="fas fa-shopping-bag"></i> Purchases</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-industry"></i> Suppliers</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-money-bill-wave"></i> Payments</a></li>
+                <li><a href="#" class="sub-item"><i class="fas fa-boxes"></i> Purchases</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- OVERLAY -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ASOSIY SAHIFA - FAQAT 2 QATOR (4 ta karta) -->
+    <div class="dashboard">
+        <h3 style="margin: 0 0 15px 0; color: #555;">Hdroline</h3>
+
+        <!-- QOLGAN KARTALAR UCHUN YANGI BO'LIM -->
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+            <h3 style="margin: 0 0 15px 0; color: #555;">Hydroline Status</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <!-- Products -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Products</small>
+                        <div class="card-icon pink">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                    </div>
+                    <h2>0</h2>
+                    <small>In stock items</small>
+                </div>
+
+                <!-- Pending Orders -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Pending Orders</small>
+                        <div class="card-icon yellow">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <h2>0</h2>
+                    <small>No pending orders</small>
+                </div>
+
+                <!-- Suppliers -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Suppliers</small>
+                        <div class="card-icon teal">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                    </div>
+                    <h2>4</h2>
+                    <small>Active suppliers</small>
+                </div>
+
+                <!-- Suppliers Payments -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Suppliers Payments</small>
+                        <div class="card-icon red">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                    </div>
+                    <div class="money">USN0.00</div>
+                    <small>No pending payments</small>
+                </div>
+
+                <!-- Stock Estimation -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Stock Estimation</small>
+                        <div class="card-icon purple">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="money positive">USN19,619.68</div>
+                    <small>Cost Price</small>
+                    <div class="money positive">USN26,218.30</div>
+                    <small>In Sell Price</small>
+                </div>
+
+                <!-- Purchases -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Purchases</small>
+                        <div class="card-icon blue">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="money">USN3,587.20</div>
+                    <small>Total purchases</small>
+                </div>
+
+                <!-- Total Clients Credit -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Total Clients Credit</small>
+                        <div class="card-icon orange">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                    </div>
+                    <div class="money negative">USN14,303.42</div>
+                    <small>Outstanding credit</small>
+                </div>
+
+                <!-- Net Income -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Net Income</small>
+                        <div class="card-icon green">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                    </div>
+                    <div class="money positive">USN2,342.70</div>
+                    <small>Expenses: USN0.00</small>
+                </div>
+
+                <!-- All Suppliers Credit -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>All Suppliers Credit</small>
+                        <div class="card-icon red">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="money negative">USN31,858.96</div>
+                    <small>Credit to pay</small>
+                </div>
+
+                <!-- Cash Management -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Cash Management</small>
+                        <div class="card-icon teal">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                    </div>
+                    <div class="money positive">USN4,318.66</div>
+                    <small>Available cash</small>
+                </div>
+
+                <!-- Assets -->
+                <div class="card">
+                    <div class="card-header">
+                        <small>Assets</small>
+                        <div class="card-icon pink">
+                            <i class="fas fa-building"></i>
+                        </div>
+                    </div>
+                    <div class="money positive">USN6,382.80</div>
+                    <small>Total assets value</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fab">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <script>
+        // JavaScript kodini HTML ichida yozamiz
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM yuklandi! JavaScript ishlayapti...');
+
+            const menuBtn = document.getElementById('menuBtn');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+
+            // Menu tugmasi bosilganda
+            menuBtn.addEventListener('click', function() {
+                console.log('Menu tugmasi bosildi!');
+                sidebar.classList.toggle('open');
+                overlay.style.display = 'block';
+            });
+
+            // Overlay bosilganda
+            overlay.addEventListener('click', function() {
+                console.log('Overlay bosildi!');
+                sidebar.classList.remove('open');
+                overlay.style.display = 'none';
+            });
+
+            // Sidebar ichidagi har bir link bosilganda
+            document.querySelectorAll('.sidebar-menu a').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    console.log('Menu link bosildi!');
+                    sidebar.classList.remove('open');
+                    overlay.style.display = 'none';
+                });
+            });
+
+            // Test: Tugma bosilganda konsolga xabar chiqadi
+            menuBtn.addEventListener('click', function() {
+                console.log('☰ tugmasi bosildi! Sidebar holati:', sidebar.classList.contains('open') ? 'ochiq' : 'yopiq');
+            });
+        });
+    </script>
+
+</body>
+
+</html>
