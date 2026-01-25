@@ -3,19 +3,140 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hdroline - Admin Panel</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* ========== UMUMIY STILLAR ========== */
+        
         * {
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        html {
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
         }
         
         body {
             margin: 0;
+            padding: 0;
             background: #f5f7fa;
             min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            -moz-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        /* ========== ADMIN KIRISH FORMASI ========== */
+        
+        #loginScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .login-logo {
+            font-size: 40px;
+            color: #6a00ff;
+            margin-bottom: 20px;
+        }
+        
+        .login-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .login-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: #fff;
+        }
+        
+        .login-input:focus {
+            border-color: #6a00ff;
+            outline: none;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6a00ff, #00c9a7);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .login-error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .security-badge {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        /* ========== ASOSIY TIZIM ========== */
+        
+        #mainApp {
+            display: none;
         }
         /* TOP BAR */
         
@@ -412,7 +533,7 @@
             border-radius: 15px;
             width: 100%;
             max-width: 500px;
-            max-height: 85vh;
+            max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
         }
@@ -477,6 +598,10 @@
             font-size: 15px;
             transition: border 0.3s;
             background: #fafafa;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
         }
         
         .form-control:focus {
@@ -530,11 +655,12 @@
         .image-upload {
             border: 2px dashed #ddd;
             border-radius: 10px;
-            padding: 30px 20px;
+            padding: 25px 20px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
             background: #fafafa;
+            position: relative;
         }
         
         .image-upload:hover {
@@ -549,6 +675,11 @@
             border-radius: 8px;
             margin-top: 15px;
             display: none;
+            border: 1px solid #eee;
+        }
+        
+        .image-preview.visible {
+            display: block;
         }
         /* TABLE STYLES */
         
@@ -606,11 +737,36 @@
         /* PRODUCT IMAGE IN TABLE */
         
         .product-image {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 8px;
             object-fit: cover;
             border: 1px solid #eee;
+        }
+        /* SECURITY WARNING */
+        
+        .security-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .security-warning i {
+            font-size: 60px;
+            color: #e74c3c;
+            margin-bottom: 20px;
         }
         /* RESPONSIVE */
         
@@ -652,253 +808,552 @@
                 padding: 15px;
             }
         }
+        /* ANTI-ZOOM STYLES */
+        
+        @media screen and (max-width: 767px) {
+            body {
+                -webkit-text-size-adjust: none;
+                text-size-adjust: none;
+            }
+        }
     </style>
 </head>
 
-<body>
+<body oncontextmenu="return false;" onkeydown="return disableKeys(event);">
 
-    <div class="header">
-        <div class="header-left">
-            <div class="menu-btn" id="menuBtn">☰</div>
-            <div id="pageTitle">Hdroline</div>
-        </div>
-        <div class="admin-badge">
-            <i class="fas fa-user-shield"></i> Admin
-        </div>
-    </div>
-
-    <!-- SIDEBAR MENU -->
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-section">
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showPage('home')"><i class="fas fa-home"></i> Dashboard</a></li>
-            </ul>
-        </div>
-
-        <div class="sidebar-section">
-            <h3>Maxsulotlar</h3>
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showPage('products')"><i class="fas fa-box"></i> Maxsulotlar</a></li>
-                <li><a href="#" onclick="showPage('productList')" class="sub-item"><i class="fas fa-list"></i> Maxsulotlar ro'yxati</a></li>
-            </ul>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="sidebar-section">
-            <h3>Mijozlar va Agentlar</h3>
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showPage('agents')"><i class="fas fa-users"></i> Agentlar</a></li>
-                <li><a href="#" onclick="showPage('clients')" class="sub-item"><i class="fas fa-user-tie"></i> Mijozlar</a></li>
-                <li><a href="#" onclick="showPage('debtors')" class="sub-item"><i class="fas fa-hand-holding-usd"></i> Qarzdorlar</a></li>
-            </ul>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="sidebar-section">
-            <h3>Buyurtmalar</h3>
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showPage('orders')"><i class="fas fa-shopping-bag"></i> Buyurtmalar</a></li>
-                <li><a href="#" onclick="showPage('creditSales')" class="sub-item"><i class="fas fa-credit-card"></i> Nasiya savdo</a></li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- OVERLAY -->
-    <div class="overlay" id="overlay"></div>
-
-    <!-- FAB MENYU -->
-    <div class="fab" id="fabBtn">
-        <i class="fas fa-plus"></i>
-    </div>
-
-    <div class="fab-menu" id="fabMenu">
-        <div class="fab-menu-item" onclick="openAddModal('product')">
-            <i class="fas fa-box" style="color: #ff6b8b;"></i> Maxsulot qo'shish
-        </div>
-        <div class="fab-menu-item" onclick="openAddModal('agent')">
-            <i class="fas fa-user-plus" style="color: #2ecc71;"></i> Agent qo'shish
-        </div>
-        <div class="fab-menu-item" onclick="openAddModal('client')">
-            <i class="fas fa-user-tie" style="color: #3498db;"></i> Mijoz qo'shish
-        </div>
-        <div class="fab-menu-item" onclick="openAddModal('order')">
-            <i class="fas fa-shopping-bag" style="color: #9b59b6;"></i> Buyurtma qo'shish
-        </div>
-    </div>
-
-    <!-- QO'SHISH MODALI -->
-    <div class="modal" id="addModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title" id="modalTitle">Qo'shish</h3>
-                <button class="close-btn" onclick="closeAddModal()">&times;</button>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen">
+        <div class="login-container">
+            <div class="login-logo">
+                <i class="fas fa-shield-alt"></i>
             </div>
-            <div class="modal-body">
-                <form id="addForm">
-                    <!-- Form content will be loaded here -->
-                </form>
+            <h1 class="login-title">Hdroline Admin</h1>
+            <p class="login-subtitle">Maxsus kirish imkoniyati faqat ma'sul shaxslar uchun</p>
+
+            <form id="loginForm">
+                <input type="text" class="login-input" id="username" placeholder="Admin nomi" required>
+                <input type="password" class="login-input" id="password" placeholder="Maxfiy kod" required>
+                <div id="captchaContainer">
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <div id="captchaText" style="flex: 1; background: #f0f0f0; padding: 10px; border-radius: 5px; font-weight: bold; letter-spacing: 5px; text-align: center;"></div>
+                        <button type="button" onclick="generateCaptcha()" style="background: #6a00ff; color: white; border: none; border-radius: 5px; padding: 0 15px; cursor: pointer;">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    <input type="text" class="login-input" id="captchaInput" placeholder="Yuqoridagi kodni kiriting" required>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-lock"></i> Tizimga Kirish
+                </button>
+            </form>
+
+            <div class="login-error" id="loginError">
+                Noto'g'ri ma'lumotlar yoki ruxsat yo'q!
             </div>
         </div>
-    </div>
 
-    <!-- DASHBOARD -->
-    <div id="home" class="dashboard page-content active">
-        <div class="page-header">
-            <h1 class="page-title">Dashboard</h1>
-        </div>
-
-        <div class="cards-grid" id="dashboardCards">
-            <!-- Kartalar JavaScript orqali yuklanadi -->
+        <div class="security-badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>Secure System v2.0</span>
         </div>
     </div>
 
-    <!-- MAXSULOTLAR SAHIFASI -->
-    <div id="products" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Maxsulotlar</h1>
-        </div>
-
-        <div class="table-container">
-            <table id="productsTable">
-                <thead>
-                    <tr>
-                        <th>Rasm</th>
-                        <th>Nomi</th>
-                        <th>Narxi</th>
-                        <th>Qoldiq</th>
-                        <th>Harakatlar</th>
-                    </tr>
-                </thead>
-                <tbody id="productsList">
-                    <!-- Maxsulotlar ro'yxati -->
-                </tbody>
-            </table>
-        </div>
+    <!-- SECURITY WARNING -->
+    <div id="securityWarning" class="security-warning">
+        <i class="fas fa-ban"></i>
+        <h1>XAVFSIZLIK XATOSI</h1>
+        <p>Siz bu tizimga ruxsatsiz kirishga urinyapsiz!</p>
+        <p style="font-size: 14px; color: #999; margin-top: 20px;">
+            Bu xatolik log fayliga yozildi va ma'sul shaxslarga xabar berildi.
+        </p>
     </div>
 
-    <!-- AGENTLAR SAHIFASI -->
-    <div id="agents" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Agentlar</h1>
+    <!-- ASOSIY TIZIM (Faqat kirishdan keyin ko'rinadi) -->
+    <div id="mainApp">
+        <!-- SIDEBAR MENU -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <ul class="sidebar-menu">
+                    <li><a href="#" onclick="showPage('home')"><i class="fas fa-home"></i> Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Maxsulotlar</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#" onclick="showPage('products')"><i class="fas fa-box"></i> Maxsulotlar</a></li>
+                    <li><a href="#" onclick="showPage('productList')" class="sub-item"><i class="fas fa-list"></i> Maxsulotlar ro'yxati</a></li>
+                </ul>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sidebar-section">
+                <h3>Mijozlar va Agentlar</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#" onclick="showPage('agents')"><i class="fas fa-users"></i> Agentlar</a></li>
+                    <li><a href="#" onclick="showPage('clients')" class="sub-item"><i class="fas fa-user-tie"></i> Mijozlar</a></li>
+                    <li><a href="#" onclick="showPage('debtors')" class="sub-item"><i class="fas fa-hand-holding-usd"></i> Qarzdorlar</a></li>
+                </ul>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sidebar-section">
+                <h3>Buyurtmalar</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#" onclick="showPage('orders')"><i class="fas fa-shopping-bag"></i> Buyurtmalar</a></li>
+                    <li><a href="#" onclick="showPage('creditSales')" class="sub-item"><i class="fas fa-credit-card"></i> Nasiya savdo</a></li>
+                </ul>
+            </div>
         </div>
 
-        <div class="table-container">
-            <table id="agentsTable">
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Ismi</th>
-                        <th>Telefon</th>
-                        <th>Harakatlar</th>
-                    </tr>
-                </thead>
-                <tbody id="agentsList">
-                    <!-- Agentlar ro'yxati -->
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <!-- OVERLAY -->
+        <div class="overlay" id="overlay"></div>
 
-    <!-- MIJOZLAR SAHIFASI -->
-    <div id="clients" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Mijozlar</h1>
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="menu-btn" id="menuBtn">☰</div>
+                <div id="pageTitle">Hdroline</div>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-shield"></i> Admin
+                <button onclick="logout()" style="background: none; border: none; color: white; margin-left: 10px; cursor: pointer;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
         </div>
 
-        <div class="table-container">
-            <table id="clientsTable">
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Ismi</th>
-                        <th>Telefon</th>
-                        <th>Qarz</th>
-                        <th>Harakatlar</th>
-                    </tr>
-                </thead>
-                <tbody id="clientsList">
-                    <!-- Mijozlar ro'yxati -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- BUYURTMALAR SAHIFASI -->
-    <div id="orders" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Buyurtmalar</h1>
+        <!-- FAB MENYU -->
+        <div class="fab" id="fabBtn">
+            <i class="fas fa-plus"></i>
         </div>
 
-        <div class="table-container">
-            <table id="ordersTable">
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Mijoz</th>
-                        <th>Summa</th>
-                        <th>Sana</th>
-                        <th>Holati</th>
-                    </tr>
-                </thead>
-                <tbody id="ordersList">
-                    <!-- Buyurtmalar ro'yxati -->
-                </tbody>
-            </table>
+        <div class="fab-menu" id="fabMenu">
+            <div class="fab-menu-item" onclick="openAddModal('product')">
+                <i class="fas fa-box" style="color: #ff6b8b;"></i> Maxsulot qo'shish
+            </div>
+            <div class="fab-menu-item" onclick="openAddModal('agent')">
+                <i class="fas fa-user-plus" style="color: #2ecc71;"></i> Agent qo'shish
+            </div>
+            <div class="fab-menu-item" onclick="openAddModal('client')">
+                <i class="fas fa-user-tie" style="color: #3498db;"></i> Mijoz qo'shish
+            </div>
+            <div class="fab-menu-item" onclick="openAddModal('order')">
+                <i class="fas fa-shopping-bag" style="color: #9b59b6;"></i> Buyurtma qo'shish
+            </div>
         </div>
-    </div>
 
-    <!-- BOSHQALAR SAHIFALAR -->
-    <div id="debtors" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Qarzdorlar</h1>
+        <!-- QO'SHISH MODALI -->
+        <div class="modal" id="addModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modalTitle">Qo'shish</h3>
+                    <button class="close-btn" onclick="closeAddModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addForm">
+                        <!-- Form content will be loaded here -->
+                    </form>
+                </div>
+            </div>
         </div>
-        <div class="table-container">
-            <table id="debtorsTable">
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Ismi</th>
-                        <th>Qarz</th>
-                        <th>Sana</th>
-                        <th>Holati</th>
-                    </tr>
-                </thead>
-                <tbody id="debtorsList"></tbody>
-            </table>
-        </div>
-    </div>
 
-    <div id="productList" class="dashboard page-content">
-        <div class="page-header">
-            <button class="back-btn" onclick="showPage('home')">←</button>
-            <h1 class="page-title">Maxsulotlar ro'yxati</h1>
+        <!-- DASHBOARD -->
+        <div id="home" class="dashboard page-content active">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+
+            <div class="cards-grid" id="dashboardCards">
+                <!-- Kartalar JavaScript orqali yuklanadi -->
+            </div>
         </div>
-        <div class="table-container">
-            <p style="padding: 20px;">Barcha maxsulotlar ro'yxati.</p>
+
+        <!-- MAXSULOTLAR SAHIFASI -->
+        <div id="products" class="dashboard page-content">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home')">←</button>
+                <h1 class="page-title">Maxsulotlar</h1>
+            </div>
+
+            <div class="table-container">
+                <table id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>Rasm</th>
+                            <th>Nomi</th>
+                            <th>Narxi</th>
+                            <th>Qoldiq</th>
+                            <th>Harakatlar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsList">
+                        <!-- Maxsulotlar ro'yxati -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AGENTLAR SAHIFASI -->
+        <div id="agents" class="dashboard page-content">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home')">←</button>
+                <h1 class="page-title">Agentlar</h1>
+            </div>
+
+            <div class="table-container">
+                <table id="agentsTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Ismi</th>
+                            <th>Telefon</th>
+                            <th>Harakatlar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="agentsList">
+                        <!-- Agentlar ro'yxati -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- MIJOZLAR SAHIFASI -->
+        <div id="clients" class="dashboard page-content">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home')">←</button>
+                <h1 class="page-title">Mijozlar</h1>
+            </div>
+
+            <div class="table-container">
+                <table id="clientsTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Ismi</th>
+                            <th>Telefon</th>
+                            <th>Qarz</th>
+                            <th>Harakatlar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientsList">
+                        <!-- Mijozlar ro'yxati -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BUYURTMALAR SAHIFASI -->
+        <div id="orders" class="dashboard page-content">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home')">←</button>
+                <h1 class="page-title">Buyurtmalar</h1>
+            </div>
+
+            <div class="table-container">
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Mijoz</th>
+                            <th>Summa</th>
+                            <th>Sana</th>
+                            <th>Holati</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <!-- Buyurtmalar ro'yxati -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script>
-        // ========== GLOBAL O'ZGARUVCHILAR ==========
+        // ========== MAXFIY MA'LUMOTLAR ==========
+        const SECRET_CONFIG = {
+            ADMIN_USERNAME: 'hydro_admin',
+            ADMIN_PASSWORD: 'Hydro2024$ecure',
+            SESSION_TIMEOUT: 30 * 60 * 1000, // 30 daqiqa
+            MAX_LOGIN_ATTEMPTS: 3,
+            SECURITY_KEY: 'X-Hydro-Security-Key'
+        };
+
+        // ========== XAVFSIZLIK FUNKSIYALARI ==========
+
+        // 1. F12 (DevTools) bloklash
+        function blockDevTools() {
+            // Developer tools ochilishini tekshirish
+            const devtools = /./;
+            devtools.toString = function() {
+                showSecurityWarning('Developer Tools aniqlandi!');
+                return '';
+            };
+
+            console.log('%c⚠️ XAVFSIZLIK OGOHLANTIRISHI ⚠️', 'color: red; font-size: 30px; font-weight: bold;');
+            console.log('%cBu tizim maxfiy ma\'lumotlarni o\'z ichiga oladi.', 'color: orange; font-size: 16px;');
+            console.log('%cHech qanday kodni bu yerga kiritmang!', 'color: red; font-size: 16px; font-weight: bold;');
+
+            // Consolega xabar berish
+            setInterval(() => {
+                console.clear();
+                console.log('%c🚫 BU TIZIM XAVFSIZLIK KODI BILAN HIMOYALANGAN 🚫',
+                    'color: red; font-size: 20px; font-weight: bold; background: yellow; padding: 10px;');
+            }, 1000);
+        }
+
+        // 2. Zoom bloklash
+        function blockZoom() {
+            document.addEventListener('wheel', function(e) {
+                if (e.ctrlKey) {
+                    e.preventDefault();
+                    return false;
+                }
+            }, {
+                passive: false
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '0')) ||
+                    (e.ctrlKey && e.key === 'MouseWheelZoom')) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+
+        // 3. Kontekst menyusini bloklash
+        function blockContextMenu() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        }
+
+        // 4. Klaviatura tugmalarini bloklash
+        function disableKeys(e) {
+            // F12 bloklash
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                showSecurityWarning('Developer Tools bloklandi!');
+                return false;
+            }
+
+            // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C bloklash
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) {
+                e.preventDefault();
+                showSecurityWarning('Inspector bloklandi!');
+                return false;
+            }
+
+            // Ctrl+U (View Source) bloklash
+            if (e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                showSecurityWarning('Sahifa manbasini ko\'rish bloklandi!');
+                return false;
+            }
+
+            // Print Screen bloklash
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                e.preventDefault();
+                return false;
+            }
+
+            return true;
+        }
+
+        // 5. Sahifa tarkibini bloklash
+        function blockCopyPaste() {
+            document.addEventListener('copy', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            document.addEventListener('cut', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            document.addEventListener('paste', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Elementlarni tanlashni bloklash
+            document.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Drag and drop bloklash
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            document.addEventListener('drop', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        }
+
+        // 6. Security warning ko'rsatish
+        function showSecurityWarning(message) {
+            const warning = document.getElementById('securityWarning');
+            warning.style.display = 'flex';
+            warning.querySelector('p').textContent = message;
+
+            // Logga yozish
+            logSecurityEvent(message);
+
+            // 5 soniyadan keyin yashirish
+            setTimeout(() => {
+                warning.style.display = 'none';
+            }, 5000);
+        }
+
+        // 7. Security eventlarni log qilish
+        function logSecurityEvent(event) {
+            const logs = JSON.parse(localStorage.getItem('security_logs') || '[]');
+            logs.push({
+                timestamp: new Date().toISOString(),
+                event: event,
+                ip: 'N/A', // Haqiqiy loyihada serverdan olinadi
+                userAgent: navigator.userAgent
+            });
+
+            // Faqat oxirgi 100 ta logni saqlash
+            if (logs.length > 100) {
+                logs.shift();
+            }
+
+            localStorage.setItem('security_logs', JSON.stringify(logs));
+        }
+
+        // 8. CAPTCHA generatsiyasi
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+            let captcha = '';
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('captchaText').textContent = captcha;
+            localStorage.setItem('captcha_code', captcha);
+            return captcha;
+        }
+
+        // 9. Session management
+        function checkSession() {
+            const session = JSON.parse(localStorage.getItem('admin_session') || '{}');
+            if (session.expires && new Date(session.expires) > new Date()) {
+                return true;
+            }
+            return false;
+        }
+
+        function createSession() {
+            const session = {
+                loggedIn: true,
+                expires: new Date(Date.now() + SECRET_CONFIG.SESSION_TIMEOUT).toISOString(),
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('admin_session', JSON.stringify(session));
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_session');
+            window.location.reload();
+        }
+
+        // ========== ASOSIY KOD ==========
         let currentData = {
             products: JSON.parse(localStorage.getItem('hdroline_products')) || [],
             agents: JSON.parse(localStorage.getItem('hdroline_agents')) || [],
             clients: JSON.parse(localStorage.getItem('hdroline_clients')) || [],
             orders: JSON.parse(localStorage.getItem('hdroline_orders')) || [],
-            debts: JSON.parse(localStorage.getItem('hdroline_debts')) || []
+            debts: JSON.parse(localStorage.getItem('hdroline_debts') || '[]')
         };
+
+        let loginAttempts = JSON.parse(localStorage.getItem('login_attempts') || '0');
 
         // ========== SAHIFA YUKLANGANDA ==========
         document.addEventListener('DOMContentLoaded', function() {
-            initializeApp();
-            loadDashboard();
+            // Barcha xavfsizlik funksiyalarini ishga tushirish
+            blockDevTools();
+            blockZoom();
+            blockContextMenu();
+            blockCopyPaste();
+
+            // CAPTCHA generatsiya
+            generateCaptcha();
+
+            // Sessionni tekshirish
+            if (checkSession()) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                initializeApp();
+                loadDashboard();
+            }
+
+            // Login form
+            document.getElementById('loginForm').onsubmit = function(e) {
+                e.preventDefault();
+
+                // Login urinishlari limiti
+                if (loginAttempts >= SECRET_CONFIG.MAX_LOGIN_ATTEMPTS) {
+                    document.getElementById('loginError').textContent =
+                        'Juda ko\'p urinishlar! Iltimos, 30 daqiqadan keyin qayta urinib ko\'ring.';
+                    document.getElementById('loginError').style.display = 'block';
+                    return;
+                }
+
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const captchaInput = document.getElementById('captchaInput').value;
+                const captchaCode = localStorage.getItem('captcha_code');
+
+                if (captchaInput !== captchaCode) {
+                    document.getElementById('loginError').textContent = 'Noto\'g\'ri CAPTCHA kodi!';
+                    document.getElementById('loginError').style.display = 'block';
+                    loginAttempts++;
+                    localStorage.setItem('login_attempts', loginAttempts);
+                    generateCaptcha();
+                    return;
+                }
+
+                if (username === SECRET_CONFIG.ADMIN_USERNAME && password === SECRET_CONFIG.ADMIN_PASSWORD) {
+                    // Muvaffaqiyatli login
+                    createSession();
+                    loginAttempts = 0;
+                    localStorage.setItem('login_attempts', 0);
+
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    initializeApp();
+                    loadDashboard();
+
+                    // Security log
+                    logSecurityEvent('Muvaffaqiyatli admin kirish');
+                } else {
+                    document.getElementById('loginError').style.display = 'block';
+                    loginAttempts++;
+                    localStorage.setItem('login_attempts', loginAttempts);
+                    generateCaptcha();
+
+                    // Security log
+                    logSecurityEvent('Noto\'g\'ri kirish urinishi');
+                }
+            };
+
+            // Session timeout tekshirish
+            setInterval(() => {
+                if (!checkSession() && document.getElementById('mainApp').style.display === 'block') {
+                    logout();
+                }
+            }, 60000); // Har daqiqa tekshirish
         });
 
         function initializeApp() {
@@ -937,10 +1392,9 @@
             loadAgentsPage();
             loadClientsPage();
             loadOrdersPage();
-            loadDebtorsPage();
         }
 
-        // ========== DASHBOARD YUKLASH ==========
+        // ========== QOLGAN FUNKSIYALAR (oldingi koddan) ==========
         function loadDashboard() {
             const dashboardCards = document.getElementById('dashboardCards');
             const cards = [{
@@ -986,22 +1440,6 @@
                 color: 'teal',
                 subtitle: 'Umumiy daromad',
                 isMoney: true
-            }, {
-                id: 'stock',
-                title: 'OMBOR',
-                count: calculateStockValue(),
-                icon: 'fa-warehouse',
-                color: 'orange',
-                subtitle: 'Ombordagi qiymat',
-                isMoney: true
-            }, {
-                id: 'profit',
-                title: 'FOYDA',
-                count: calculateProfit(),
-                icon: 'fa-money-bill-wave',
-                color: 'cyan',
-                subtitle: 'Jami foyda',
-                isMoney: true
             }];
 
             dashboardCards.innerHTML = cards.map(card => `
@@ -1018,7 +1456,6 @@
             `).join('');
         }
 
-        // ========== MAXSULOT QO'SHISH MODALI ==========
         function openAddModal(type) {
             const modal = document.getElementById('addModal');
             const modalTitle = document.getElementById('modalTitle');
@@ -1045,7 +1482,6 @@
                 form.innerHTML = createOrderForm();
             }
 
-            // Submit button qo'shish
             form.innerHTML += `
                 <div class="form-group" style="margin-top: 25px;">
                     <button type="submit" class="btn">
@@ -1056,7 +1492,6 @@
 
             modal.classList.add('open');
 
-            // Image upload event listener
             if (type === 'product') {
                 const imageUpload = document.getElementById('imageUpload');
                 const imagePreview = document.getElementById('imagePreview');
@@ -1064,17 +1499,22 @@
                 imageUpload.addEventListener('change', function(e) {
                     const file = e.target.files[0];
                     if (file) {
+                        // 20MB limit
+                        if (file.size > 20 * 1024 * 1024) {
+                            alert('Rasm hajmi 20MB dan oshmasligi kerak!');
+                            return;
+                        }
+
                         const reader = new FileReader();
                         reader.onload = function(e) {
                             imagePreview.src = e.target.result;
-                            imagePreview.style.display = 'block';
+                            imagePreview.classList.add('visible');
                         }
                         reader.readAsDataURL(file);
                     }
                 });
             }
 
-            // Form submit event
             form.onsubmit = function(e) {
                 e.preventDefault();
                 saveData(type);
@@ -1089,11 +1529,11 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>Maxsulot rasmi</label>
+                    <label>Maxsulot rasmi (Max: 20MB)</label>
                     <div class="image-upload" onclick="document.getElementById('imageUpload').click()">
                         <i class="fas fa-cloud-upload-alt" style="font-size: 30px; color: #6a00ff; margin-bottom: 10px;"></i>
                         <p style="margin: 5px 0; color: #666;">Rasm yuklash uchun bosing</p>
-                        <p style="font-size: 12px; color: #888;">PNG, JPG yoki JPEG (Max: 2MB)</p>
+                        <p style="font-size: 12px; color: #888;">PNG, JPG yoki JPEG (Max: 20MB)</p>
                         <input type="file" id="imageUpload" accept="image/*" style="display: none;">
                         <img id="imagePreview" class="image-preview" src="" alt="Rasm ko'rinishi">
                     </div>
@@ -1134,11 +1574,6 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>Barkod raqami</label>
-                    <input type="text" class="form-control" id="productBarcode" placeholder="Optional">
-                </div>
-                
-                <div class="form-group">
                     <label>Tavsif</label>
                     <textarea class="form-control" id="productDescription" rows="3" placeholder="Maxsulot haqida qisqacha ma'lumot..."></textarea>
                 </div>
@@ -1156,10 +1591,6 @@
                     <input type="tel" class="form-control" id="agentPhone" required placeholder="+998">
                 </div>
                 <div class="form-group">
-                    <label>Manzil</label>
-                    <input type="text" class="form-control" id="agentAddress" placeholder="Manzil">
-                </div>
-                <div class="form-group">
                     <label>Foiz (%)</label>
                     <input type="number" class="form-control" id="agentCommission" placeholder="Agent komissiyasi">
                 </div>
@@ -1175,10 +1606,6 @@
                 <div class="form-group">
                     <label>Telefon raqami *</label>
                     <input type="tel" class="form-control" id="clientPhone" required placeholder="+998">
-                </div>
-                <div class="form-group">
-                    <label>Manzil</label>
-                    <input type="text" class="form-control" id="clientAddress" placeholder="Manzil">
                 </div>
                 <div class="form-group">
                     <label>Qarz limiti</label>
@@ -1219,10 +1646,6 @@
                         <option value="karta">Karta</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Izoh</label>
-                    <textarea class="form-control" id="orderNote" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
-                </div>
             `;
         }
 
@@ -1231,12 +1654,11 @@
             document.getElementById('addForm').reset();
             const imagePreview = document.getElementById('imagePreview');
             if (imagePreview) {
-                imagePreview.style.display = 'none';
+                imagePreview.classList.remove('visible');
                 imagePreview.src = '';
             }
         }
 
-        // ========== MA'LUMOTLARNI SAQLASH ==========
         function saveData(type) {
             const id = Date.now();
             
@@ -1262,7 +1684,6 @@
                         id: id,
                         name: document.getElementById('agentName').value,
                         phone: document.getElementById('agentPhone').value,
-                        address: document.getElementById('agentAddress').value,
                         commission: parseFloat(document.getElementById('agentCommission').value) || 0,
                         createdAt: new Date().toISOString(),
                         status: 'active'
@@ -1277,7 +1698,6 @@
                         id: id,
                         name: document.getElementById('clientName').value,
                         phone: document.getElementById('clientPhone').value,
-                        address: document.getElementById('clientAddress').value,
                         creditLimit: parseInt(document.getElementById('clientCreditLimit').value) || 0,
                         createdAt: new Date().toISOString(),
                         debt: 0
@@ -1295,7 +1715,6 @@
                         productId: document.getElementById('orderProduct').value,
                         quantity: parseInt(document.getElementById('orderQuantity').value),
                         paymentType: document.getElementById('orderPaymentType').value,
-                        note: document.getElementById('orderNote').value,
                         status: 'yangi',
                         createdAt: new Date().toISOString()
                     };
@@ -1315,7 +1734,6 @@
                 agentPrice: parseInt(document.getElementById('productAgentPrice').value) || null,
                 quantity: parseInt(document.getElementById('productQuantity').value),
                 category: document.getElementById('productCategory').value,
-                barcode: document.getElementById('productBarcode').value,
                 description: document.getElementById('productDescription').value,
                 image: productImage,
                 createdAt: new Date().toISOString()
@@ -1327,7 +1745,7 @@
 
         function postSaveActions(type) {
             closeAddModal();
-            showNotification('Muvaffaqiyatli qo\'shildi!', 'success');
+            alert('Muvaffaqiyatli qo\'shildi!');
             
             loadDashboard();
             switch(type) {
@@ -1348,9 +1766,10 @@
                     showPage('orders');
                     break;
             }
+            
+            logSecurityEvent(`${type} qo'shildi`);
         }
 
-        // ========== SAHIFALARNI YUKLASH ==========
         function loadProductsPage() {
             const tbody = document.getElementById('productsList');
             tbody.innerHTML = currentData.products.map((product, index) => `
@@ -1358,7 +1777,7 @@
                     <td>
                         ${product.image ? 
                             `<img src="${product.image}" class="product-image" alt="${product.name}">` : 
-                            `<div style="width: 40px; height: 40px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
+                            `<div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
                                 <i class="fas fa-box"></i>
                             </div>`
                         }
@@ -1459,68 +1878,11 @@
             }).join('') || `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">Buyurtmalar mavjud emas</td></tr>`;
         }
 
-        function loadDebtorsPage() {
-            const tbody = document.getElementById('debtorsList');
-            tbody.innerHTML = currentData.debts.map((debt, index) => {
-                const client = currentData.clients.find(c => c.id == debt.clientId) || {name: 'Noma\'lum', phone: '-'};
-                return `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td>${client.name}</td>
-                        <td>${formatMoney(debt.amount)}</td>
-                        <td>${formatDate(debt.date)}</td>
-                        <td><span style="color: #e74c3c;">${debt.status}</span></td>
-                    </tr>
-                `;
-            }).join('') || `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">Qarzdorlar mavjud emas</td></tr>`;
-        }
-
-        // ========== YORDAMCHI FUNKSIYALAR ==========
-        function deleteItem(type, id) {
-            if (confirm('Rostdan o\'chirmoqchimisiz?')) {
-                let arrayName = type + 's';
-                let storageKey = 'hdroline_' + arrayName;
-                
-                currentData[arrayName] = currentData[arrayName].filter(item => item.id != id);
-                localStorage.setItem(storageKey, JSON.stringify(currentData[arrayName]));
-                
-                showNotification('Muvaffaqiyatli o\'chirildi!', 'success');
-                
-                // Sahifani yangilash
-                switch(type) {
-                    case 'product':
-                        loadProductsPage();
-                        loadDashboard();
-                        break;
-                    case 'agent':
-                        loadAgentsPage();
-                        loadDashboard();
-                        break;
-                    case 'client':
-                        loadClientsPage();
-                        loadDashboard();
-                        break;
-                }
-            }
-        }
-
         function calculateRevenue() {
             return currentData.orders.reduce((sum, order) => {
                 const product = currentData.products.find(p => p.id == order.productId);
                 return sum + ((product?.price || 0) * (order.quantity || 1));
             }, 0);
-        }
-
-        function calculateStockValue() {
-            return currentData.products.reduce((sum, product) => 
-                sum + (product.cost * product.quantity), 0);
-        }
-
-        function calculateProfit() {
-            const revenue = calculateRevenue();
-            const cost = currentData.products.reduce((sum, product) => 
-                sum + (product.cost * (product.initialQuantity || product.quantity)), 0);
-            return revenue - cost;
         }
 
         function formatMoney(amount) {
@@ -1538,11 +1900,6 @@
             } catch (e) {
                 return dateString;
             }
-        }
-
-        function showNotification(message, type = 'info') {
-            // Soddalashtirilgan bildirishnoma
-            alert(message);
         }
 
         function showPage(pageId) {
@@ -1575,11 +1932,37 @@
                 case 'agents': loadAgentsPage(); break;
                 case 'clients': loadClientsPage(); break;
                 case 'orders': loadOrdersPage(); break;
-                case 'debtors': loadDebtorsPage(); break;
             }
         }
 
-        // Tahrirlash funksiyalari (keyingi qism uchun)
+        function deleteItem(type, id) {
+            if (confirm('Rostdan o\'chirmoqchimisiz?')) {
+                let arrayName = type + 's';
+                let storageKey = 'hdroline_' + arrayName;
+                
+                currentData[arrayName] = currentData[arrayName].filter(item => item.id != id);
+                localStorage.setItem(storageKey, JSON.stringify(currentData[arrayName]));
+                
+                alert('Muvaffaqiyatli o\'chirildi!');
+                logSecurityEvent(`${type} o'chirildi (ID: ${id})`);
+                
+                switch(type) {
+                    case 'product':
+                        loadProductsPage();
+                        loadDashboard();
+                        break;
+                    case 'agent':
+                        loadAgentsPage();
+                        loadDashboard();
+                        break;
+                    case 'client':
+                        loadClientsPage();
+                        loadDashboard();
+                        break;
+                }
+            }
+        }
+
         function editProduct(id) {
             alert('Tahrirlash funksiyasi keyingi yangilanishda qo\'shiladi!');
         }
