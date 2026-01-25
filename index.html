@@ -743,6 +743,37 @@
             object-fit: cover;
             border: 1px solid #eee;
         }
+        /* FINANCIAL INFO STYLES */
+        
+        .financial-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin: 3px 0;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            font-weight: 500;
+        }
+        
+        .info-value.positive {
+            color: #27ae60;
+        }
+        
+        .info-value.negative {
+            color: #e74c3c;
+        }
         /* SECURITY WARNING */
         
         .security-warning {
@@ -767,49 +798,6 @@
             font-size: 60px;
             color: #e74c3c;
             margin-bottom: 20px;
-        }
-        /* PRODUCT PRICE INFO STYLES */
-        
-        .product-details {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px dashed #eee;
-        }
-        
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 3px 0;
-            font-size: 12px;
-        }
-        
-        .price-label {
-            color: #666;
-        }
-        
-        .price-value {
-            font-weight: 600;
-        }
-        
-        .price-value.cost {
-            color: #e74c3c;
-        }
-        
-        .price-value.profit {
-            color: #27ae60;
-        }
-        
-        .price-value.bonus {
-            color: #3498db;
-        }
-        
-        .price-value.sale {
-            color: #9b59b6;
-        }
-        
-        .usd-symbol {
-            font-size: 10px;
-            margin-right: 2px;
         }
         /* RESPONSIVE */
         
@@ -1028,7 +1016,8 @@
                         <tr>
                             <th>Rasm</th>
                             <th>Nomi</th>
-                            <th>Narxi</th>
+                            <th>Asosiy narxlar</th>
+                            <th>Moliyaviy ma'lumot</th>
                             <th>Qoldiq</th>
                             <th>Harakatlar</th>
                         </tr>
@@ -1437,7 +1426,7 @@
             loadOrdersPage();
         }
 
-        // ========== DASHBOARD YUKLASH ==========
+        // ========== DASHBOARD FUNKSIYALARI ==========
         function loadDashboard() {
             const dashboardCards = document.getElementById('dashboardCards');
             const cards = [{
@@ -1493,12 +1482,13 @@
                             <i class="fas ${card.icon}"></i>
                         </div>
                     </div>
-                    <h2>${card.isMoney ? formatMoney(card.count) : card.count}</h2>
+                    <h2>${card.isMoney ? formatMoney(card.count, 'USD') : card.count}</h2>
                     <div class="card-footer">${card.subtitle}</div>
                 </div>
             `).join('');
         }
 
+        // ========== MODAL FUNKSIYALARI ==========
         function openAddModal(type) {
             const modal = document.getElementById('addModal');
             const modalTitle = document.getElementById('modalTitle');
@@ -1556,6 +1546,26 @@
                         reader.readAsDataURL(file);
                     }
                 });
+
+                // Auto-calculate fields
+                const costInput = document.getElementById('productCost');
+                const priceInput = document.getElementById('productPrice');
+                const agentBonusInput = document.getElementById('productAgentBonus');
+                const profitInput = document.getElementById('productProfit');
+
+                costInput.addEventListener('input', calculateProductFinance);
+                priceInput.addEventListener('input', calculateProductFinance);
+                agentBonusInput.addEventListener('input', calculateProductFinance);
+
+                function calculateProductFinance() {
+                    const cost = parseFloat(costInput.value) || 0;
+                    const price = parseFloat(priceInput.value) || 0;
+                    const agentBonus = parseFloat(agentBonusInput.value) || 0;
+
+                    // Calculate profit
+                    const profit = price - cost - agentBonus;
+                    profitInput.value = profit.toFixed(2);
+                }
             }
 
             form.onsubmit = function(e) {
@@ -1591,9 +1601,16 @@
                         <label>Sotish narxi ($) *</label>
                         <input type="number" class="form-control" id="productPrice" required placeholder="0" step="0.01">
                     </div>
+                </div>
+                
+                <div class="form-group price-group">
                     <div>
                         <label>Agent bonusi ($)</label>
                         <input type="number" class="form-control" id="productAgentBonus" placeholder="0" step="0.01">
+                    </div>
+                    <div>
+                        <label>Sof foyda ($)</label>
+                        <input type="number" class="form-control" id="productProfit" placeholder="0" step="0.01" readonly>
                     </div>
                 </div>
                 
@@ -1651,8 +1668,8 @@
                     <input type="tel" class="form-control" id="clientPhone" required placeholder="+998">
                 </div>
                 <div class="form-group">
-                    <label>Qarz limiti</label>
-                    <input type="number" class="form-control" id="clientCreditLimit" placeholder="0">
+                    <label>Qarz limiti ($)</label>
+                    <input type="number" class="form-control" id="clientCreditLimit" placeholder="0" step="0.01">
                 </div>
             `;
         }
@@ -1673,7 +1690,7 @@
                     <select class="form-control" id="orderProduct" required>
                         <option value="">Tanlang</option>
                         ${currentData.products.map(product => 
-                            `<option value="${product.id}">${product.name} (${formatMoney(product.price)})</option>`
+                            `<option value="${product.id}">${product.name} (${formatMoney(product.price, 'USD')})</option>`
                         ).join('')}
                     </select>
                 </div>
@@ -1702,6 +1719,7 @@
             }
         }
 
+        // ========== MA'LUMOTLARNI SAQLASH FUNKSIYALARI ==========
         function saveData(type) {
             const id = Date.now();
             
@@ -1741,7 +1759,7 @@
                         id: id,
                         name: document.getElementById('clientName').value,
                         phone: document.getElementById('clientPhone').value,
-                        creditLimit: parseInt(document.getElementById('clientCreditLimit').value) || 0,
+                        creditLimit: parseFloat(document.getElementById('clientCreditLimit').value) || 0,
                         createdAt: new Date().toISOString(),
                         debt: 0
                     };
@@ -1772,6 +1790,7 @@
             const cost = parseFloat(document.getElementById('productCost').value);
             const price = parseFloat(document.getElementById('productPrice').value);
             const agentBonus = parseFloat(document.getElementById('productAgentBonus').value) || 0;
+            const profit = parseFloat(document.getElementById('productProfit').value) || 0;
             
             const product = {
                 id: id,
@@ -1779,37 +1798,28 @@
                 cost: cost,
                 price: price,
                 agentBonus: agentBonus,
+                profit: profit,
                 quantity: parseInt(document.getElementById('productQuantity').value),
                 category: document.getElementById('productCategory').value,
                 description: document.getElementById('productDescription').value,
                 image: productImage,
                 createdAt: new Date().toISOString()
             };
-            
             currentData.products.push(product);
             localStorage.setItem('hdroline_products', JSON.stringify(currentData.products));
-            
-            // Modalni yopish va faqat alert ko'rsatish
-            closeAddModal();
-            alert('✅ Maxsulot muvaffaqiyatli qo\'shildi!');
-            
-            // Dashboard va sahifalarni yangilash
-            loadDashboard();
-            loadProductsPage();
-            
-            // Maxsulotlar sahifasiga o'tish
-            showPage('products');
-            
-            // Security log
-            logSecurityEvent('Yangi maxsulot qo\'shildi: ' + product.name);
+            postSaveActions('product');
         }
 
         function postSaveActions(type) {
             closeAddModal();
-            alert('✅ Muvaffaqiyatli qo\'shildi!');
+            alert('Muvaffaqiyatli qo\'shildi!');
             
             loadDashboard();
             switch(type) {
+                case 'product':
+                    loadProductsPage();
+                    showPage('products');
+                    break;
                 case 'agent':
                     loadAgentsPage();
                     showPage('agents');
@@ -1827,84 +1837,78 @@
             logSecurityEvent(`${type} qo'shildi`);
         }
 
+        // ========== MAHSULOTLAR SAHIFASI ==========
         function loadProductsPage() {
             const tbody = document.getElementById('productsList');
             tbody.innerHTML = currentData.products.map((product, index) => {
-                // Hisob-kitoblar
-                const profit = product.price - product.cost;
-                const netProfit = profit - product.agentBonus; // Agent bonusi chiqib qolgan sof foyda
-                
+                // Asosiy narxlar uchun HTML
+                const priceInfo = `
+                    <div style="min-width: 120px;">
+                        <div class="info-row">
+                            <span class="info-label">Tannarx:</span>
+                            <span class="info-value">${formatMoney(product.cost, 'USD')}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Sotish narxi:</span>
+                            <span class="info-value">${formatMoney(product.price, 'USD')}</span>
+                        </div>
+                    </div>
+                `;
+
+                // Moliyaviy ma'lumotlar uchun HTML
+                const financialInfo = `
+                    <div style="min-width: 120px;">
+                        <div class="info-row">
+                            <span class="info-label">Agent bonusi:</span>
+                            <span class="info-value">${formatMoney(product.agentBonus || 0, 'USD')}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Sof foyda:</span>
+                            <span class="info-value ${(product.profit || 0) >= 0 ? 'positive' : 'negative'}">
+                                ${formatMoney(product.profit || 0, 'USD')}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
                 return `
-                <tr>
-                    <td>
-                        ${product.image ? 
-                            `<img src="${product.image}" class="product-image" alt="${product.name}">` : 
-                            `<div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
-                                <i class="fas fa-box"></i>
-                            </div>`
-                        }
-                    </td>
-                    <td>
-                        <strong>${product.name}</strong><br>
-                        <small style="color: #666;">${product.category}</small>
-                        <div class="product-details">
-                            <div class="price-row">
-                                <span class="price-label">Tannarxi:</span>
-                                <span class="price-value cost">
-                                    <span class="usd-symbol">$</span>${product.cost.toFixed(2)}
-                                </span>
+                    <tr>
+                        <td>
+                            ${product.image ? 
+                                `<img src="${product.image}" class="product-image" alt="${product.name}">` : 
+                                `<div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
+                                    <i class="fas fa-box"></i>
+                                </div>`
+                            }
+                        </td>
+                        <td>
+                            <strong>${product.name}</strong><br>
+                            <small style="color: #666;">${product.category}</small>
+                        </td>
+                        <td>${priceInfo}</td>
+                        <td>${financialInfo}</td>
+                        <td>
+                            <div style="text-align: center;">
+                                <span style="font-weight: bold; font-size: 16px;">${product.quantity}</span><br>
+                                <small style="color: #666;">dona</small>
                             </div>
-                            <div class="price-row">
-                                <span class="price-label">Sotish narxi:</span>
-                                <span class="price-value sale">
-                                    <span class="usd-symbol">$</span>${product.price.toFixed(2)}
-                                </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="editProduct(${product.id})" title="Tahrirlash">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn" onclick="deleteItem('product', ${product.id})" title="O'chirish">
+                                    <i class="fas fa-trash"></i>
+                                </button>
                             </div>
-                            <div class="price-row">
-                                <span class="price-label">Foyda:</span>
-                                <span class="price-value profit">
-                                    <span class="usd-symbol">$</span>${profit.toFixed(2)}
-                                </span>
-                            </div>
-                            <div class="price-row">
-                                <span class="price-label">Agent bonusi:</span>
-                                <span class="price-value bonus">
-                                    <span class="usd-symbol">$</span>${product.agentBonus.toFixed(2)}
-                                </span>
-                            </div>
-                            <div class="price-row">
-                                <span class="price-label">Sof foyda:</span>
-                                <span class="price-value profit">
-                                    <span class="usd-symbol">$</span>${netProfit.toFixed(2)}
-                                </span>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <strong style="color: #9b59b6;">
-                            <span class="usd-symbol">$</span>${product.price.toFixed(2)}
-                        </strong>
-                    </td>
-                    <td>
-                        <div>${product.quantity} dona</div>
-                        <small style="color: #666;">
-                            Qiymati: <span class="usd-symbol">$</span>${(product.quantity * product.cost).toFixed(2)}
-                        </small>
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <button class="action-btn" onclick="editProduct(${product.id})" title="Tahrirlash">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <button class="action-btn" onclick="deleteItem('product', ${product.id})" title="O'chirish">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `}).join('') || `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">Maxsulotlar mavjud emas</td></tr>`;
+                        </td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="6" style="text-align: center; padding: 30px; color: #999;">Maxsulotlar mavjud emas</td></tr>`;
         }
 
+        // ========== AGENTLAR SAHIFASI ==========
         function loadAgentsPage() {
             const tbody = document.getElementById('agentsList');
             tbody.innerHTML = currentData.agents.map((agent, index) => `
@@ -1929,6 +1933,7 @@
             `).join('') || `<tr><td colspan="4" style="text-align: center; padding: 30px; color: #999;">Agentlar mavjud emas</td></tr>`;
         }
 
+        // ========== MIJOZLAR SAHIFASI ==========
         function loadClientsPage() {
             const tbody = document.getElementById('clientsList');
             tbody.innerHTML = currentData.clients.map((client, index) => `
@@ -1939,11 +1944,7 @@
                         <small style="color: #666;">${client.address || 'Manzil kiritilmagan'}</small>
                     </td>
                     <td>${client.phone}</td>
-                    <td>
-                        <span style="color: #e74c3c;">
-                            <span class="usd-symbol">$</span>${(client.debt || 0).toFixed(2)}
-                        </span>
-                    </td>
+                    <td>${formatMoney(client.debt || 0, 'USD')}</td>
                     <td>
                         <div class="action-buttons">
                             <button class="action-btn" onclick="editClient(${client.id})">
@@ -1958,6 +1959,7 @@
             `).join('') || `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">Mijozlar mavjud emas</td></tr>`;
         }
 
+        // ========== BUYURTMALAR SAHIFASI ==========
         function loadOrdersPage() {
             const tbody = document.getElementById('ordersList');
             tbody.innerHTML = currentData.orders.map((order, index) => {
@@ -1969,11 +1971,7 @@
                     <tr>
                         <td>${index + 1}</td>
                         <td>${client.name}</td>
-                        <td>
-                            <span style="color: #9b59b6;">
-                                <span class="usd-symbol">$</span>${total.toFixed(2)}
-                            </span>
-                        </td>
+                        <td>${formatMoney(total, 'USD')}</td>
                         <td>${formatDate(order.createdAt)}</td>
                         <td>
                             <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; 
@@ -1989,6 +1987,7 @@
             }).join('') || `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">Buyurtmalar mavjud emas</td></tr>`;
         }
 
+        // ========== YORDAMCHI FUNKSIYALAR ==========
         function calculateRevenue() {
             return currentData.orders.reduce((sum, order) => {
                 const product = currentData.products.find(p => p.id == order.productId);
@@ -1996,8 +1995,12 @@
             }, 0);
         }
 
-        function formatMoney(amount) {
-            return '$' + amount.toFixed(2);
+        function formatMoney(amount, currency = 'USD') {
+            if (currency === 'USD') {
+                return '$' + parseFloat(amount).toFixed(2);
+            } else {
+                return parseFloat(amount).toLocaleString('uz-UZ') + ' so\'m';
+            }
         }
 
         function formatDate(dateString) {
